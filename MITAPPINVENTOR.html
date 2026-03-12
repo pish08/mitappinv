@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gala Marikina Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"/>
+
+<style>
+body{margin:0;font-family:Arial;}
+#map{height:100vh;width:100%;}
+.controls{
+position:absolute;top:10px;left:10px;z-index:1000;
+background:white;padding:10px;border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+button{margin:2px;padding:6px 10px;border:none;border-radius:6px;cursor:pointer;}
+.php{background:purple;color:white}
+.peh{background:red;color:white}
+.gb{background:green;color:white}
+.gp{background:blue;color:white}
+.ict{background:orange;color:white}
+.action{background:white;color:#1976d2;border:1px solid #1976d2;padding:4px 8px;border-radius:6px;text-decoration:none;cursor:pointer;}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="controls">
+<button class="php" onclick="filter('php')">IPHP</button>
+<button class="peh" onclick="filter('peh')">PEH</button>
+<button class="gb" onclick="filter('gb')">GB</button>
+<button class="gp" onclick="filter('gp')">GP</button>
+<button class="ict" onclick="filter('ict')">ICT</button>
+<button onclick="filter('all')">ALL</button>
+<br>
+<button onclick="locateUser()">GPS</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+<script>
+var map=L.map('map').setView([14.6407,121.1029],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+
+var markers=[];
+var routingControl;
+var userLocation=null;
+
+function addMarker(name,lat,lng,cat,url){
+  var color;
+  if(cat==="php")color="purple";
+  if(cat==="peh")color="red";
+  if(cat==="gb")color="green";
+  if(cat==="gp")color="blue";
+  if(cat==="ict")color="orange";
+
+  var marker=L.circleMarker([lat,lng],{
+    radius:8,color:color,fillColor:color,fillOpacity:0.9
+  }).addTo(map);
+
+  marker.bindTooltip("<b>"+name+"</b>");
+
+  marker.bindPopup(
+    "<b>"+name+"</b><br><br>"+
+    "<a class='action' href='"+url+"' target='_blank'>View Details</a>"+
+    "<br><br>"+
+    "<button class='action' onclick='navigate("+lat+","+lng+")'>Directions</button>"
+  );
+
+  marker.category=cat;
+  markers.push(marker);
+}
+
+function filter(cat){
+  markers.forEach(function(m){
+    if(cat==="all"||m.category===cat){ m.addTo(map); }
+    else{ map.removeLayer(m); }
+  });
+}
+
+function locateUser(){
+  map.locate({setView:true,maxZoom:15});
+  map.on('locationfound',function(e){
+    userLocation=[e.latitude,e.longitude];
+    L.marker(userLocation).addTo(map)
+      .bindPopup("You are here").openPopup();
+  });
+}
+
+function navigate(lat,lng){
+  if(!userLocation){ alert("Press GPS first to get your location"); return; }
+  if(routingControl){ map.removeControl(routingControl); }
+  routingControl=L.Routing.control({
+    waypoints:[
+      L.latLng(userLocation[0],userLocation[1]),
+      L.latLng(lat,lng)
+    ],
+    routeWhileDragging:false,
+    show:false,
+    addWaypoints:false
+  }).addTo(map);
+}
+
+/* ======== ADD MARKERS ======== */
+
+/* IPHP */
+addMarker("Tatay Oly Shoe Shop",14.6395,121.0980,"php","https://galamarikina.wordpress.com/2026/03/12/tatay-oly-shoe-shop/");
+addMarker("Scentify Organic",14.6412,121.0992,"php","https://galamarikina.wordpress.com/2026/03/12/scentify-organic/");
+addMarker("The Bamboo Company",14.6415,121.0999,"php","https://galamarikina.wordpress.com/2026/03/12/the-bamboo-company/");
+addMarker("Proudly Green Natural Shop",14.6403,121.0994,"php","https://galamarikina.wordpress.com/2026/03/12/proudly-green-natural-and-organic-shop/");
+addMarker("Greenminded",14.6408,121.1002,"php","https://galamarikina.wordpress.com/2026/03/12/greenminded/");
+addMarker("Healthy Harvest Philippines",14.6420,121.1011,"php","https://galamarikina.wordpress.com/2026/03/12/healthy-harvest-philippines/");
+addMarker("Espasyo Study and Office Hub",14.6433,121.1051,"php","https://galamarikina.wordpress.com/2026/03/12/espasyo-study-and-office-hub/");
+addMarker("Blankspace Coworking",14.6436,121.1060,"php","https://galamarikina.wordpress.com/2026/03/12/blankspace-coworking-people-management/");
+addMarker("Le Sante Integrative Wellness Center",14.6438,121.1072,"php","https://galamarikina.wordpress.com/2026/03/12/le-sante-integrative-and-wellness-center/");
+addMarker("Amori Wellness Spa",14.6440,121.1075,"php","https://galamarikina.wordpress.com/2026/03/12/amori-wellness-spa/");
+addMarker("Health Matters Integrative Wellness",14.6437,121.1081,"php","https://galamarikina.wordpress.com/2026/03/12/health-matters-integrative-wellness-center/");
+
+/* PEH */
+addMarker("Marikina Sports Center",14.6355,121.1026,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-sports-center/");
+addMarker("Marikina River Park",14.6403,121.0968,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-river-park/");
+addMarker("Riverbanks Center Sports Area",14.6338,121.1009,"peh","https://galamarikina.wordpress.com/2026/03/12/riverbanks-center-sports-area/");
+addMarker("Marikina Freedom Park",14.6427,121.1005,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-freedom-park/");
+addMarker("Lilac Street Dining District",14.6434,121.1217,"peh","https://galamarikina.wordpress.com/2026/03/12/lilac-street-dining-district/");
+addMarker("Marikina Shoe Museum",14.6369,121.0976,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-shoe-museum/");
+addMarker("Kapitan Moy Heritage House",14.6306,121.0956,"peh","https://galamarikina.wordpress.com/2026/03/12/kapitan-moy-heritage-house/");
+addMarker("Marikina Heights Park",14.6460,121.1182,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-heights-park/");
+addMarker("Vista Gracia Marikina",14.6450,121.1194,"peh","https://galamarikina.wordpress.com/2026/03/12/vista-gracia-marikina/");
+addMarker("Sargo Billiards Cafe",14.6432,121.1205,"peh","https://galamarikina.wordpress.com/2026/03/12/sargo-billiards-cafe/");
+addMarker("Marikina City Public Library",14.6366,121.0988,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-city-public-library/");
+addMarker("Marikina Riverbanks Amphitheater",14.6339,121.1014,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-riverbanks-amphitheater/");
+addMarker("Marikina Skate Park",14.6352,121.1018,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-skate-park/");
+addMarker("Marikina Hotel",14.6345,121.1040,"peh","https://galamarikina.wordpress.com/2026/03/12/marikina-hotel/");
+addMarker("Diocesan Shrine and Parish of St Paul of the Cross",14.6409,121.1089,"peh","https://galamarikina.wordpress.com/2026/03/12/diocesan-shrine-and-parish-of-st-paul-of-the-cross/");
+addMarker("Jesus Dela Pena Chapel",14.6309,121.0944,"peh","https://galamarikina.wordpress.com/2026/03/12/jesus-dela-pena-chapel/");
+
+/* GB */
+addMarker("Marikina Veterinary Hospital",14.63294,121.09790,"gb","https://galamarikina.wordpress.com/2026/03/12/marikina-veterinary-hospital/");
+addMarker("Serbisyo Beterinaryo Animal Hospital",14.63373,121.09937,"gb","https://galamarikina.wordpress.com/2026/03/12/serbisyo-beterinaryo-animal-hospital-marikina/");
+addMarker("Marikina Heights Veterinary Clinic",14.64564,121.11624,"gb","https://galamarikina.wordpress.com/2026/03/12/marikina-heights-veterinary-clinic/");
+addMarker("LG Veterinary Clinic",14.64286,121.11061,"gb","https://galamarikina.wordpress.com/2026/03/12/lg-veterinary-clinic/");
+addMarker("Vetopia Animal Clinic",14.6430,121.1118,"gb","https://galamarikina.wordpress.com/2026/03/12/vetopia-animal-clinic/");
+addMarker("Vetlink Animal Recovery Clinic",14.6422,121.1097,"gb","https://galamarikina.wordpress.com/2026/03/12/vetlink-animal-recovery-clinic/");
+addMarker("Hachikate Veterinary Clinic",14.6416,121.1094,"gb","https://galamarikina.wordpress.com/2026/03/12/hachikate-veterinary-clinic/");
+addMarker("Petssentials Pet Station and Veterinary Clinic",14.6429,121.1087,"gb","https://galamarikina.wordpress.com/2026/03/12/petssentials-pet-station-and-veterinary-clinic/");
+
+/* GP */
+addMarker("Taylormade Construction and Realty",14.6402,121.1035,"gp","https://galamarikina.wordpress.com/2026/03/12/taylormade-construction-and-realty/");
+addMarker("Nimbus Solutions",14.6399,121.1040,"gp","https://galamarikina.wordpress.com/2026/03/12/nimbus-solutions/");
+addMarker("PC Canlas Builders",14.6406,121.1048,"gp","https://galamarikina.wordpress.com/2026/03/12/pc-canlas-builders/");
+addMarker("AMD Construction",14.6410,121.1053,"gp","https://galamarikina.wordpress.com/2026/03/12/amd-construction/");
+addMarker("BF Corporation",14.6403,121.1045,"gp","https://galamarikina.wordpress.com/2026/03/12/bf-corporation/");
+
+/* ICT */
+addMarker("Our Lady of Perpetual Succor College",14.6478,121.1119,"ict","https://galamarikina.wordpress.com/2026/03/12/our-lady-of-perpetual-succor-college/");
+
+</script>
+
+</body>
+</html>
